@@ -1,0 +1,16 @@
+# Daemon B: the client agent. It joins the message director of daemon A.
+
+general:
+  dc_files:
+    - game.dc
+
+messagedirector:
+  connect: 127.0.0.1:7199         # where daemon A lives
+
+roles:
+  - type: clientagent
+    bind: 0.0.0.0:7198
+    version: "dev"
+    channels:
+      min: 100000000
+      max: 100999999

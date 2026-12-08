@@ -1,0 +1,32 @@
+# The smallest cluster that does real work, kept in MongoDB.
+# One astrond process runs every role. Start MongoDB first (mongod),
+# then:   astrond dev-mongodb.yml
+#
+# Paths in dc_files are looked up from where you start astrond.
+
+general:
+  dc_files:
+    - game.dc
+
+messagedirector:
+  bind: 127.0.0.1:7199            # your AI and UberDOG servers connect here
+
+roles:
+  - type: clientagent
+    bind: 127.0.0.1:7198          # your game clients connect here
+    version: "dev"                # must match what the client sends
+    channels:
+      min: 100000000
+      max: 100999999
+
+  - type: stateserver             # keeps live objects
+    control: 402000
+
+  - type: database                # saves objects
+    control: 402001
+    generate:
+      min: 1000000000
+      max: 1999999999
+    backend:
+      type: mongodb
+      server: mongodb://127.0.0.1:27017/dev

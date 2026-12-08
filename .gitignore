@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+yaml_db/
+*.log
+.DS_Store

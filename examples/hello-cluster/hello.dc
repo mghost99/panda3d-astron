@@ -1,0 +1,26 @@
+// A tiny game definition for the hello cluster.
+//
+// Panda's Python side and Astron both read this file, and they must read the
+// exact same one: the client sends a hash of it when it says hello.
+
+from hello.LoginManager/UD import LoginManager/UD
+from hello.DistributedWorld/AI import DistributedWorld/AI
+from hello.DistributedSign/AI import DistributedSign/AI
+
+// An UberDOG: one object that always exists. Players can talk to it before
+// they are logged in, so it is how login happens.
+dclass LoginManager {
+  login(string name) clsend;
+  loginResponse(uint8 ok, string message);
+};
+
+// The parent of everything the AI makes. Astron answers "what is in this zone?"
+// by asking the parent object, so the parent has to exist.
+dclass DistributedWorld {
+};
+
+// A normal object made by the AI. Anyone who has an interest in its zone
+// sees it, and sees every change to its text.
+dclass DistributedSign {
+  setMessage(string text) required broadcast ram;
+};

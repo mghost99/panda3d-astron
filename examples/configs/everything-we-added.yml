@@ -1,0 +1,53 @@
+# Every option this Astron adds on top of upstream Astron, in one place.
+# Each one is off or harmless by default, so you can turn on just the ones you
+# want. docs/config.md explains each in plain words.
+#
+# Based on dev-mongodb.yml.
+
+general:
+  dc_files:
+    - game.dc
+
+messagedirector:
+  bind: 127.0.0.1:7199
+  threaded: true                  # upstream option: route on a helper thread (default true here)
+  threads: 0                      # NEW: worker threads for handlers. 0 = one per core (at least 2)
+
+roles:
+  - type: clientagent
+    bind: 127.0.0.1:7198
+    version: "dev"
+    # manual_dc_hash: 0x1a9ac0    # only needed if your client hashes the DC file differently
+    channels:
+      min: 100000000
+      max: 100999999
+
+    client:
+      add_interest: disabled      # visible | enabled | disabled (upstream option)
+      heartbeat_timeout: 30000    # ms of silence before a client is dropped (upstream option)
+
+      # NEW: let a client come back to its session after its connection drops.
+      reconnect_timeout: 20000    # ms to keep a dropped session. 0 (default) = off
+      reconnect_buffer: 4194304   # bytes to hold for it meanwhile (default 4 MiB)
+
+    # NEW: only show a client the objects that are near it, in the zones listed.
+    spatial:
+      zones: "5, 6"               # zone numbers (any parent). Empty (default) = off
+      view_distance: 10000        # how far a client sees from its view object
+      enemy_classes: "DistributedSign"   # dclass names that use the shorter distance
+      enemy_distance: 8000
+
+  - type: stateserver
+    control: 402000
+
+  - type: database
+    control: 402001
+    generate:
+      min: 1000000000
+      max: 1999999999
+    backend:
+      type: mongodb
+      server: mongodb://127.0.0.1:27017/dev
+      # NEW: let several database roles share one MongoDB database.
+      collection: dev.objects     # default astron.objects
+      globals_id: DEV             # default GLOBALS

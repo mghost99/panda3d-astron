@@ -1,0 +1,15 @@
+# Two astrond processes that act as one cluster. This is daemon A: the message
+# director and the state server. Daemon B (two-daemons-b.yml) connects to it
+# and runs the client agent, so the public-facing part can live on a different
+# machine.
+
+general:
+  dc_files:
+    - game.dc
+
+messagedirector:
+  bind: 0.0.0.0:7199              # B and your AIs connect here. Keep this private!
+
+roles:
+  - type: stateserver
+    control: 402000

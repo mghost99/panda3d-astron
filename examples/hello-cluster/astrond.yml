@@ -1,0 +1,44 @@
+# A small Astron cluster for development: everything in one process, with
+# MongoDB keeping objects that should stay around. See docs/config.md.
+
+general:
+  dc_files:
+    - hello.dc
+
+messagedirector:
+  bind: 127.0.0.1:7199          # servers (AI, UberDOG) connect here
+
+# Always-there objects. Clients may talk to these before they log in.
+uberdogs:
+  - id: 4665
+    class: LoginManager
+    anonymous: true
+
+roles:
+  # The front door for game clients.
+  - type: clientagent
+    bind: 127.0.0.1:7198
+    version: "hello-1"          # clients must send exactly this
+    client:
+      add_interest: disabled    # only servers open interests for clients
+      heartbeat_timeout: 30000  # drop silent clients after 30 s (ms)
+    channels:
+      min: 100000000
+      max: 100999999
+
+  # Keeps live objects and tells everyone who watches them about changes.
+  - type: stateserver
+    control: 402000
+
+  # Saves objects that should live forever.
+  - type: database
+    control: 402001
+    generate:
+      min: 1000000000
+      max: 1999999999
+    backend:
+      type: mongodb
+      server: mongodb://127.0.0.1:27017/hello
+      # Optional: keep this role's objects apart from other roles' objects.
+      #collection: hello.objects
+      #globals_id: HELLO
