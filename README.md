@@ -105,3 +105,8 @@ shows the few lines that fix it. The reason, and the exact bytes, are in
 
 Open an issue. If a part of the docs confused you, that's a bug in the docs, and
 we'd like to know.
+
+## License
+
+This project is released under the Modified BSD License, the same one Panda3D
+uses. See [LICENSE](LICENSE) for the full text.
